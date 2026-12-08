@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>마음 상담소 · 상담 신청</title>
+<title>마음 쉼터 · 상담 신청</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -125,8 +125,8 @@
 <body>
 <main>
   <header>
-    <div class="icon" aria-hidden="true">☕</div>
-    <h1>마음 상담소</h1>
+    <div class="icon" aria-hidden="true">🍀</div>
+    <h1>마음 쉼터</h1>
     <p>어떤 이야기든 괜찮아요. 편한 시간에 선생님과 만나요.</p>
   </header>
 
@@ -152,7 +152,7 @@
     </section>
 
     <section class="card">
-      <h2><label for="content">✏️ 상담하고 싶은 내용</label></h2>
+      <h2><label for="content">✏️ 상담하고 싶은 시간과 내용</label></h2>
       <textarea id="content" maxlength="1000" placeholder="진로, 공부, 친구, 가족, 마음… 짧게 적어도 괜찮아요."></textarea>
       <div class="count"><span id="count">0</span> / 1000</div>
       <p class="hint">적은 내용은 상담을 위해 선생님께 전달돼요.</p>
@@ -193,10 +193,11 @@
   fillSelect("classNo", 7, "반");
   fillSelect("number", 32, "번");
 
-  $("periods").innerHTML = Array.from({ length: 9 }, (_, i) => `
+  const periodLabel = (value) => /^\d$/.test(value) ? value + "교시" : value;
+  $("periods").innerHTML = ["1", "2", "3", "4", "점심시간", "5", "6", "7", "8", "9", "방과후"].map((value) => `
     <label class="period">
-      <input type="radio" name="period" value="${i + 1}">
-      <span>${i + 1}교시</span>
+      <input type="radio" name="period" value="${value}">
+      <span>${periodLabel(value)}</span>
     </label>`).join("");
 
   // 한국 시간 기준 오늘 (yyyy-mm-dd)
@@ -256,7 +257,7 @@
     if (data.date < today())  return showError("지난 날짜는 고를 수 없어요.", $("date"));
     if (isWeekend(data.date)) return showError("주말은 고를 수 없어요. 평일을 골라 주세요.", $("date"));
     if (!data.period)         return showError("희망 시간을 골라 주세요.", document.querySelector('input[name="period"]'));
-    if (!data.content)        return showError("상담하고 싶은 내용을 적어 주세요.", $("content"));
+    if (!data.content)        return showError("상담하고 싶은 시간과 내용을 적어 주세요.", $("content"));
     if (!SCRIPT_URL)          return showError("아직 저장소가 연결되지 않았어요. 선생님께 알려 주세요.");
 
     const button = $("submit");
@@ -276,7 +277,7 @@
       const result = await response.json();
       if (!result.ok) throw new Error(result.error);
 
-      $("summary").textContent = `희망 시간: ${data.date} ${data.period}교시`;
+      $("summary").textContent = `희망 시간: ${data.date} ${periodLabel(data.period)}`;
       $("form").reset();
       $("count").textContent = "0";
       $("form").hidden = true;

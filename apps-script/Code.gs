@@ -9,7 +9,7 @@
 const FILE_NAME = '학생상담';
 const SHEET_NAME = '신청';
 const TIME_ZONE = 'Asia/Seoul';
-const HEADERS = ['접수 시각', '학년', '반', '번호', '이름', '희망 날짜', '희망 교시', '상담 내용'];
+const HEADERS = ['접수 시각', '학년', '반', '번호', '이름', '희망 날짜', '희망 시간', '상담 내용'];
 
 function setup() {
   const lock = LockService.getScriptLock();
@@ -50,7 +50,7 @@ function doPost(e) {
       data.number,
       safeText_(data.name),
       data.date,
-      data.period + '교시',
+      data.period,
       safeText_(data.content)
     ]);
     SpreadsheetApp.flush();
@@ -115,9 +115,17 @@ function validate_(raw) {
     number: int(raw.number, 32),
     name: text(raw.name, 20),
     date: date_(raw.date),
-    period: int(raw.period, 9),
+    period: period_(raw.period),
     content: text(raw.content, 1000)
   };
+}
+
+/** 1~9교시, 점심시간, 방과후만 받습니다. */
+function period_(value) {
+  const s = String(value || '');
+  if (s === '점심시간' || s === '방과후') return s;
+  if (/^[1-9]$/.test(s)) return s + '교시';
+  throw new Error('시간 오류');
 }
 
 /** yyyy-mm-dd 형식의 실제 날짜이며, 오늘 이후의 평일만 받습니다. */
